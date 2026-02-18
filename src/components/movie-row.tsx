@@ -66,6 +66,7 @@ export function MovieRow({ title, movies, isNumbered }: MovieRowProps) {
           {movies.map((movie, index) => (
             <MovieCard 
               key={movie.id} 
+              id={movie.id}
               title={movie.title} 
               imageUrl={movie.imageUrl} 
               imageHint={movie.imageHint}
