@@ -10,9 +10,10 @@ interface MovieCardProps {
   title: string;
   imageUrl: string;
   imageHint: string;
+  rating?: string;
 }
 
-export function MovieCard({ title, imageUrl, imageHint }: MovieCardProps) {
+export function MovieCard({ title, imageUrl, imageHint, rating }: MovieCardProps) {
   const [isHovered, setIsHovered] = useState(false);
 
   return (
@@ -29,7 +30,7 @@ export function MovieCard({ title, imageUrl, imageHint }: MovieCardProps) {
         data-ai-hint={imageHint}
       />
       
-      <div className={`absolute inset-0 bg-black/40 flex flex-col justify-end p-4 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`absolute inset-0 bg-black/60 flex flex-col justify-end p-4 transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
         <div className="flex items-center space-x-2 mb-2">
           <Button size="icon" className="h-8 w-8 rounded-full bg-white text-black hover:bg-white/90">
             <Play className="h-4 w-4 fill-current" />
@@ -41,11 +42,11 @@ export function MovieCard({ title, imageUrl, imageHint }: MovieCardProps) {
             <ChevronDown className="h-4 w-4" />
           </Button>
         </div>
-        <p className="font-semibold text-sm truncate">{title}</p>
+        <p className="font-semibold text-sm truncate text-white">{title}</p>
         <div className="flex items-center space-x-2 text-[10px] text-accent mt-1">
-          <span className="text-green-500 font-bold">98% Match</span>
-          <span className="border border-muted-foreground px-1 rounded-sm text-muted-foreground">TV-MA</span>
-          <span className="text-muted-foreground">3 Seasons</span>
+          <span className="text-green-500 font-bold">{rating || "98% Match"}</span>
+          <span className="border border-muted-foreground px-1 rounded-sm text-muted-foreground">HD</span>
+          <span className="text-muted-foreground">Streaming</span>
         </div>
       </div>
     </div>

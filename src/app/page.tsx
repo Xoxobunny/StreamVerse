@@ -1,10 +1,53 @@
 
+"use client";
+
+import { useEffect, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { MovieRow } from "@/components/movie-row";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface StreamingContent {
+  id: string;
+  title: string;
+  imageUrl: string;
+  imageHint: string;
+  rating?: string;
+  category?: string;
+}
 
 export default function Home() {
+  const [liveContent, setLiveContent] = useState<StreamingContent[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchStreamingContent() {
+      try {
+        // Fetching "Live" schedule from TVMaze as an "online source"
+        const response = await fetch("https://api.tvmaze.com/schedule?country=US");
+        const data = await response.json();
+        
+        const formatted = data.slice(0, 10).map((item: any) => ({
+          id: item.id.toString(),
+          title: item.show?.name || item.name,
+          imageUrl: item.show?.image?.medium || "https://picsum.photos/seed/streaming/400/600",
+          imageHint: "tv show",
+          rating: item.show?.rating?.average ? `${Math.round(item.show.rating.average * 10)}% Match` : "New",
+          category: item.show?.genres?.[0] || "Streaming Now"
+        }));
+        
+        setLiveContent(formatted);
+      } catch (error) {
+        console.error("Failed to fetch streaming content:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchStreamingContent();
+  }, []);
+
   const trending = PlaceHolderImages.filter(img => img.id.startsWith("trending")).map(img => ({
     id: img.id,
     title: img.description.split(" poster")[0],
@@ -32,9 +75,22 @@ export default function Home() {
       <Hero />
       
       <div className="-mt-32 relative z-10 space-y-12 pb-20">
+        {loading ? (
+          <div className="px-4 md:px-16 space-y-4">
+            <Skeleton className="h-8 w-48 bg-muted/20" />
+            <div className="flex space-x-4 overflow-hidden">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="h-48 min-w-[300px] bg-muted/10 rounded-sm" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <MovieRow title="Live on StreamVerse" movies={liveContent} />
+        )}
+
         <MovieRow title="Trending Now" movies={trending} />
         <MovieRow title="StreamVerse Originals" movies={originals} />
-        <MovieRow title="Action Packed" movies={trending.reverse()} />
+        <MovieRow title="Action Packed" movies={trending.slice().reverse()} />
         <MovieRow title="Top Comedy Hits" movies={comedy} />
       </div>
 
