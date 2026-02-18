@@ -9,7 +9,7 @@ export function Hero() {
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-bg");
 
   return (
-    <div className="relative h-[85vh] w-full overflow-hidden">
+    <div className="relative h-[90vh] w-full overflow-hidden">
       {heroImage && (
         <Image
           src={heroImage.imageUrl}
@@ -22,22 +22,22 @@ export function Hero() {
       )}
       <div className="absolute inset-0 netflix-gradient" />
       
-      <div className="absolute inset-0 flex flex-col justify-center px-4 md:px-16 pt-32">
-        <div className="max-w-2xl space-y-8 animate-in fade-in slide-in-from-bottom-10 duration-1000">
+      <div className="absolute inset-0 flex flex-col justify-end px-4 md:px-16 pb-24 md:pb-32">
+        <div className="max-w-2xl space-y-6 animate-in fade-in slide-in-from-bottom-10 duration-1000">
           <div className="flex items-center space-x-2">
             <div className="bg-red-600 px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase tracking-tighter">Series</div>
-            <span className="text-white/70 text-sm font-semibold tracking-widest uppercase">StreamVerse Original</span>
+            <span className="text-white/70 text-xs md:text-sm font-semibold tracking-widest uppercase">StreamVerse Original</span>
           </div>
           
-          <h1 className="text-5xl md:text-8xl font-black font-headline leading-[0.9] text-white drop-shadow-2xl italic tracking-tighter">
+          <h1 className="text-6xl md:text-[10rem] font-black font-headline leading-[0.85] text-white drop-shadow-2xl italic tracking-tighter">
             COSMIC<br /><span className="text-primary">ODYSSEY</span>
           </h1>
           
-          <p className="max-w-xl text-lg md:text-xl text-white font-medium leading-relaxed drop-shadow-md">
+          <p className="max-w-xl text-base md:text-xl text-white font-medium leading-relaxed drop-shadow-md">
             Journey to the edge of the galaxy where a rogue crew discovers a secret that could rewrite human history.
           </p>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 pt-4">
             <Button size="lg" className="bg-white text-black hover:bg-white/80 font-bold px-8 h-12 rounded transition-transform hover:scale-105">
               <Play className="mr-2 h-5 w-5 fill-current" />
               Play
