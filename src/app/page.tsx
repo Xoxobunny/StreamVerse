@@ -82,10 +82,10 @@ export default function Home() {
       <div className="relative z-10 bg-black">
         <div className="curve-separator" />
         
-        <div className="space-y-16 pb-32 mt-12">
+        <div className="space-y-4 pb-20 mt-4">
           {loading ? (
-            <div className="px-4 md:px-16 space-y-12">
-              {[1, 2, 3].map((i) => (
+            <div className="px-4 md:px-16 space-y-8">
+              {[1, 2].map((i) => (
                 <div key={i} className="space-y-4">
                   <Skeleton className="h-8 w-48 bg-muted/20" />
                   <div className="flex space-x-6">
@@ -101,7 +101,7 @@ export default function Home() {
               <MovieRow title="Trending Now" movies={sections.popular} isNumbered />
               <MovieRow title="New & Popular" movies={sections.live} />
               
-              <section className="px-4 md:px-16 space-y-10 py-16">
+              <section className="px-4 md:px-16 space-y-8 py-8">
                 <h2 className="text-2xl md:text-3xl font-bold text-white">More reasons to join</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <ReasonCard 

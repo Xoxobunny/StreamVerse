@@ -47,8 +47,8 @@ export function MovieRow({ title, movies, isNumbered }: MovieRowProps) {
   }, []);
 
   return (
-    <div className="space-y-6 px-4 md:px-16 py-8">
-      <h2 className="text-xl md:text-3xl font-bold font-headline text-white tracking-tight">
+    <div className="space-y-2 px-4 md:px-16 py-4">
+      <h2 className="text-xl md:text-2xl font-bold font-headline text-white tracking-tight">
         {title}
       </h2>
       
