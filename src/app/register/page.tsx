@@ -1,12 +1,12 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { doc } from "firebase/firestore";
+import { useAuth, useFirestore, useUser, setDocumentNonBlocking } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,15 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user } = useUser();
+
+  useEffect(() => {
+    if (user) {
+      router.push("/");
+    }
+  }, [user, router]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,23 +43,25 @@ export default function RegisterPage() {
         formData.password
       );
       
-      const user = userCredential.user;
+      const newUser = userCredential.user;
       
-      // Store user details in Firestore
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        username: formData.username,
-        email: formData.email,
-        phone: formData.phone,
-        createdAt: new Date().toISOString(),
-      });
+      // Store user details in Firestore using the schema defined in backend.json
+      setDocumentNonBlocking(
+        doc(firestore, "users", newUser.uid), 
+        {
+          id: newUser.uid,
+          username: formData.username,
+          email: formData.email,
+          phoneNumber: formData.phone,
+          registrationDate: new Date().toISOString(),
+        },
+        { merge: true }
+      );
 
       toast({
         title: "Registration Successful",
         description: "Welcome to StreamVerse!",
       });
-      
-      router.push("/");
     } catch (error: any) {
       toast({
         variant: "destructive",
