@@ -22,14 +22,14 @@ export function Hero() {
       )}
       <div className="absolute inset-0 netflix-gradient" />
       
-      <div className="absolute inset-0 flex flex-col justify-end px-4 md:px-16 pb-24 md:pb-32">
+      <div className="absolute inset-0 flex flex-col justify-end px-4 md:px-16 pb-16 md:pb-24 pt-32">
         <div className="max-w-2xl space-y-6 animate-in fade-in slide-in-from-bottom-10 duration-1000">
           <div className="flex items-center space-x-2">
-            <div className="bg-red-600 px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase tracking-tighter">Series</div>
+            <div className="bg-red-600 px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase tracking-tighter shadow-lg">Series</div>
             <span className="text-white/70 text-xs md:text-sm font-semibold tracking-widest uppercase">StreamVerse Original</span>
           </div>
           
-          <h1 className="text-5xl md:text-8xl font-black font-headline leading-[0.9] text-white drop-shadow-2xl italic tracking-tighter">
+          <h1 className="text-4xl md:text-7xl font-black font-headline leading-[0.95] text-white drop-shadow-2xl italic tracking-tighter">
             COSMIC<br /><span className="text-primary">ODYSSEY</span>
           </h1>
           
