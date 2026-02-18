@@ -5,7 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { MovieRow } from "@/components/movie-row";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tv, Download, Monitor, Smile } from "lucide-react";
+import { Tv, Download, Monitor, Smile, Heart } from "lucide-react";
 
 interface StreamingContent {
   id: string;
@@ -79,10 +79,10 @@ export default function Home() {
       <Navbar />
       <Hero />
       
-      <div className="relative z-10 bg-black">
+      <div className="relative z-10 bg-black -mt-4">
         <div className="curve-separator" />
         
-        <div className="space-y-4 pb-20 mt-4">
+        <div className="space-y-2 pb-10 mt-2">
           {loading ? (
             <div className="px-4 md:px-16 space-y-8">
               {[1, 2].map((i) => (
@@ -101,7 +101,7 @@ export default function Home() {
               <MovieRow title="Trending Now" movies={sections.popular} isNumbered />
               <MovieRow title="New & Popular" movies={sections.live} />
               
-              <section className="px-4 md:px-16 space-y-8 py-8">
+              <section className="px-4 md:px-16 space-y-8 py-12">
                 <h2 className="text-2xl md:text-3xl font-bold text-white">More reasons to join</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <ReasonCard 
@@ -129,6 +129,26 @@ export default function Home() {
 
               <MovieRow title="Action Hits" movies={sections.drama} />
               <MovieRow title="Comedy Favorites" movies={sections.comedy} />
+
+              <section className="py-24 px-4 md:px-16 text-center space-y-8 bg-gradient-to-b from-transparent to-primary/5">
+                <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+                  <div className="flex justify-center">
+                    <div className="bg-primary/20 p-4 rounded-full">
+                      <Heart className="h-10 w-10 text-primary fill-current" />
+                    </div>
+                  </div>
+                  <h2 className="text-4xl md:text-6xl font-black font-headline italic tracking-tighter text-white leading-none">
+                    THANKS FOR <br />WATCHING WITH <span className="text-primary">US</span>
+                  </h2>
+                  <p className="text-muted-foreground text-lg md:text-xl font-medium max-w-2xl mx-auto leading-relaxed">
+                    Your support means the world to our universe. We're constantly adding new stories, epic adventures, and cinematic masterpieces just for you.
+                  </p>
+                  <div className="pt-10 flex flex-col items-center space-y-4">
+                    <p className="text-xs uppercase tracking-[0.4em] text-primary font-bold">Stay Cinematic</p>
+                    <div className="h-1.5 w-24 bg-primary rounded-full shadow-[0_0_15px_rgba(103,58,183,0.5)]" />
+                  </div>
+                </div>
+              </section>
             </>
           )}
         </div>
