@@ -12,6 +12,8 @@ interface StreamingContent {
   title: string;
   imageUrl: string;
   imageHint: string;
+  description?: string;
+  rating?: number;
 }
 
 export default function Home() {
@@ -39,6 +41,8 @@ export default function Home() {
             title: item.show.name,
             imageUrl: item.show.image?.original || item.show.image?.medium || `https://picsum.photos/seed/${item.show.id}/400/600`,
             imageHint: "tv show poster",
+            description: item.show.summary,
+            rating: item.show.rating?.average,
           }));
         };
 

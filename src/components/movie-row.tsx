@@ -9,6 +9,8 @@ interface Movie {
   title: string;
   imageUrl: string;
   imageHint: string;
+  description?: string;
+  rating?: number;
 }
 
 interface MovieRowProps {
@@ -70,6 +72,8 @@ export function MovieRow({ title, movies, isNumbered }: MovieRowProps) {
               title={movie.title} 
               imageUrl={movie.imageUrl} 
               imageHint={movie.imageHint}
+              description={movie.description}
+              rating={movie.rating}
               rank={isNumbered ? index + 1 : undefined}
             />
           ))}
