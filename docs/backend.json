@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -35,6 +36,36 @@
         "email",
         "phoneNumber",
         "registrationDate"
+      ]
+    },
+    "MyListEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MyListEntry",
+      "type": "object",
+      "description": "Represents a show or movie added to a user's personal list.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The external ID of the content (e.g., TVMaze ID)."
+        },
+        "title": {
+          "type": "string"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "imageHint": {
+          "type": "string"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "imageUrl"
       ]
     },
     "Content": {
@@ -165,11 +196,31 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores individual user profile data, excluding authentication credentials handled by Firebase Authentication. Each document is owned by the user matching the 'userId' in the path. This structure ensures private user data is isolated and easily secured with path-based authorization rules.",
+          "description": "Stores individual user profile data.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique ID (UID) of the user, directly corresponding to 'request.auth.uid' from Firebase Authentication."
+              "description": "The unique ID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/myList/{showId}",
+        "definition": {
+          "entityName": "MyListEntry",
+          "schema": {
+            "$ref": "#/backend/entities/MyListEntry"
+          },
+          "description": "Stores content saved to the user's personal list.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The UID of the owner."
+            },
+            {
+              "name": "showId",
+              "description": "The ID of the saved show."
             }
           ]
         }
@@ -181,7 +232,7 @@
           "schema": {
             "$ref": "#/backend/entities/Content"
           },
-          "description": "Stores all publicly viewable video content details (e.g., movies, TV shows). Content is globally readable by any authenticated user for browsing and display on the homepage. Write access is restricted to administrators.",
+          "description": "Stores all publicly viewable video content details.",
           "params": [
             {
               "name": "contentId",
@@ -197,7 +248,7 @@
           "schema": {
             "$ref": "#/backend/entities/Category"
           },
-          "description": "Stores definitions for content categories (e.g., 'Action', 'Drama'). Categories are globally readable by any authenticated user and include denormalized 'contentIds' for efficient display of carousels. Write access is restricted to administrators.",
+          "description": "Stores definitions for content categories.",
           "params": [
             {
               "name": "categoryId",
@@ -207,6 +258,6 @@
         }
       }
     ],
-    "reasoning": "The recommended Firestore structure for StreamVerse is designed to prioritize security, scalability, and debuggability, adhering strictly to the provided core design principles and mandates. \n\n**Authorization Independence:**\n1.  **UserProfile (`/users/{userId}`):** Authorization for user profiles is inherently independent. The `userId` wildcard in the path directly corresponds to `request.auth.uid`. This means security rules can directly compare `request.auth.uid == userId` without needing any `get()` operations to check ownership or permissions on parent documents. This design ensures that profile data access is atomic and highly performant.\n2.  **Content (`/content/{contentId}`) and Category (`/categories/{categoryId}`):** These collections are designed for global read access by authenticated users. Because their security posture is uniform (public read for authenticated users, admin write), there are no hierarchical authorization dependencies. Access to a `Content` document does not depend on attributes of a `Category` document it belongs to, or vice versa, nor does it depend on any user-specific attributes (beyond being authenticated). This completely eliminates the need for `get()` calls in rules for these collections, thereby achieving authorization independence.\n\n**Support for Querying as Permissions (QAPs):**\n1.  **UserProfile (`/users/{userId}`):** For standard users, `list` operations on `/users` are not permitted. A user can only 'list' (or rather, `get`) their *own* profile by knowing their `request.auth.uid`, which is inherently secure and targeted. Any broader `list` access (e.g., for an admin) would be handled by an explicit DBAC check (e.g., `allow list: if exists(/databases/$(database)/documents/adminRoles/$(request.auth.uid));`), ensuring that rules are not used as filters and only authorized, targeted queries are allowed.\n2.  **Content (`/content/{contentId}`) and Category (`/categories/{categoryId}`):** These collections are designed to be fully browsable for authenticated users. The security rules will permit `list` operations for any authenticated user (`allow read: if request.auth != null;`). This perfectly aligns with QAPs, as the entire collection is intended to be readable, and rules do not filter results. Clients can query `Content` or `Category` collections directly to populate home page carousels or browsing sections efficiently.\n    *   The N:N relationship between `Content` and `Category` is denormalized by including `categoryIds` in `Content` and `contentIds` in `Category`. This allows efficient fetching of related data (e.g., getting all content for a category) without complex server-side joins or insecure client-side aggregations, further supporting efficient QAPs.\n\n**Implementation of Core Design Principles:**\n*   **DBAC:** User roles (e.g., admin) would be managed through dedicated top-level collections (e.g., `/adminRoles/{uid}`), where the mere existence of a document grants the role. This separates role management from user profile data and avoids custom claims.\n*   **Structural Segregation:** Each collection (`/users`, `/content`, `/categories`) holds documents with a homogeneous security posture. `/users` contains private, user-owned data. `/content` and `/categories` contain public, globally readable data. This greatly simplifies security rules.\n*   **Access Modeling:** Private user data is handled with path-based ownership (`/users/{userId}`). Global, public data (Content, Category) is stored in top-level collections with broad read permissions for authenticated users.\n*   **Data Clarity:** Entity schemas are well-defined and include explicit fields like `registrationDate` and `releaseDate`. All wildcards are semantically named (e.g., `userId`, `contentId`, `categoryId`)."
+    "reasoning": "Extended the structure to include a per-user sub-collection 'myList' for personal content saving, ensuring private and efficient access."
   }
 }

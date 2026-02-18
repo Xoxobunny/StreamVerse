@@ -1,115 +1,54 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * STREAMVERSE SECURITY RULES
-     * 
-     * Core Philosophy:
-     * This ruleset implements a hybrid security model for the StreamVerse application. 
-     * It combines a strict User-Ownership model for private profile data with a 
-     * Role-Based Access Control (RBAC) model for public content management.
-     * 
-     * Data Structure:
-     * - /users/{userId}: Private profile information. Access is restricted to the specific user.
-     * - /content/{contentId}: Public video metadata. Readable by any authenticated user.
-     * - /categories/{categoryId}: Public content groupings. Readable by any authenticated user.
-     * - /adminRoles/{userId}: A system collection used for DBAC (Database-Based Access Control) 
-     *   to identify administrative users.
-     * 
-     * Key Security Decisions:
-     * 1. Authorization Independence: Rules are designed to avoid costly get() calls wherever possible. 
-     *    User profile access is determined solely by the path wildcard matching the auth UID.
-     * 2. Prototyping Flexibility: While authorization (who can access) is strictly enforced, 
-     *    data schema validation is minimized to allow for rapid iteration on entities like 'Content'.
-     * 3. Admin-Only Writes: Write operations for global entities (Content, Categories) are 
-     *    restricted to users whose UIDs exist in the /adminRoles collection.
-     * 4. Relational Integrity: On user profile creation, the internal 'id' field must match 
-     *    the document ID (UID) to ensure data consistency.
-     */
-
-    // --- Global Helper Functions ---
-
-    /** Checks if the request is coming from a signed-in user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** Checks if the signed-in user's UID matches the provided userId. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** 
-     * Checks if a document exists for the user in the adminRoles collection. 
-     * This is used for Database-Based Access Control (DBAC).
-     */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/adminRoles/$(request.auth.uid));
     }
 
-    /** Combines ownership check with existence check for updates/deletes. */
     function isExistingOwner(userId) {
       return isOwner(userId) && resource != null;
     }
 
-    // --- Collection Rules ---
-
-    /**
-     * @description Rules for user profile documents. Ensures users can only access their own data.
-     * @path /users/{userId}
-     * @allow (get) If request.auth.uid == userId.
-     * @deny (list) Global listing of users is prohibited to protect privacy.
-     * @principle Path-based ownership and relational integrity validation.
-     */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if false; // Reasoning: List operations on /users are not permitted for standard users.
+      allow list: if false;
 
       allow create: if isOwner(userId) 
-                    && request.resource.data.id == userId; // Validate relational integrity on creation
+                    && request.resource.data.id == userId;
       
       allow update: if isExistingOwner(userId) 
-                    && request.resource.data.id == resource.data.id; // Enforce id immutability
+                    && request.resource.data.id == resource.data.id;
       
       allow delete: if isExistingOwner(userId);
+
+      // Rules for personal My List sub-collection
+      match /myList/{showId} {
+        allow read, write: if isOwner(userId);
+      }
     }
 
-    /**
-     * @description Rules for video content. Publicly readable by users, managed by admins.
-     * @path /content/{contentId}
-     * @allow (get, list) Any authenticated user can browse content.
-     * @deny (create, update, delete) Non-admin users cannot modify content.
-     * @principle Role-based access control using DBAC for write operations.
-     */
     match /content/{contentId} {
       allow get, list: if isSignedIn();
-      
       allow create: if isAdmin();
       allow update, delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description Rules for content categories. Publicly readable, managed by admins.
-     * @path /categories/{categoryId}
-     * @allow (get, list) Any authenticated user can browse categories.
-     * @deny (create, update, delete) Non-admin users cannot modify categories.
-     * @principle Structural segregation of public metadata and admin-only management.
-     */
     match /categories/{categoryId} {
       allow get, list: if isSignedIn();
-      
       allow create: if isAdmin();
       allow update, delete: if isAdmin() && resource != null;
     }
 
-    /**
-     * @description System collection for storing administrative roles.
-     * @path /adminRoles/{userId}
-     * @allow (get) Any signed-in user can check if they (or others) are admins.
-     * @deny (write) Only accessible via Firebase Admin SDK or Console.
-     * @principle DBAC role storage.
-     */
     match /adminRoles/{userId} {
       allow get: if isSignedIn();
       allow list, write: if false;

@@ -1,19 +1,71 @@
+
 "use client";
 
 import Image from "next/image";
 import { useState } from "react";
-import { Play, Plus, Info } from "lucide-react";
+import { Play, Plus, Info, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useUser, useFirestore, useMemoFirebase, useDoc, setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 interface MovieCardProps {
+  id: string;
   title: string;
   imageUrl: string;
   imageHint: string;
   rank?: number;
 }
 
-export function MovieCard({ title, imageUrl, imageHint, rank }: MovieCardProps) {
+export function MovieCard({ id, title, imageUrl, imageHint, rank }: MovieCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const myListRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, "users", user.uid, "myList", id);
+  }, [user, firestore, id]);
+
+  const { data: listEntry, isLoading: isCheckingList } = useDoc(myListRef);
+  const isInList = !!listEntry;
+
+  const handleToggleList = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!user) {
+      toast({
+        title: "Sign in required",
+        description: "Please log in to add items to your list.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!myListRef) return;
+
+    if (isInList) {
+      deleteDocumentNonBlocking(myListRef);
+      toast({
+        title: "Removed from List",
+        description: `${title} has been removed from your list.`,
+      });
+    } else {
+      setDocumentNonBlocking(myListRef, {
+        id,
+        title,
+        imageUrl,
+        imageHint,
+        addedAt: new Date().toISOString(),
+      }, { merge: true });
+      toast({
+        title: "Added to List",
+        description: `${title} has been added to your list.`,
+      });
+    }
+  };
 
   return (
     <div 
@@ -44,8 +96,14 @@ export function MovieCard({ title, imageUrl, imageHint, rank }: MovieCardProps) 
                 <Button size="icon" variant="secondary" className="h-7 w-7 rounded-full bg-white text-black hover:bg-white/90">
                   <Play className="h-3 w-3 fill-current" />
                 </Button>
-                <Button size="icon" variant="outline" className="h-7 w-7 rounded-full border-white/40">
-                  <Plus className="h-3 w-3" />
+                <Button 
+                  size="icon" 
+                  variant="outline" 
+                  className={`h-7 w-7 rounded-full border-white/40 ${isInList ? 'bg-primary border-primary' : ''}`}
+                  onClick={handleToggleList}
+                  disabled={isCheckingList}
+                >
+                  {isInList ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
                 </Button>
               </div>
             </div>

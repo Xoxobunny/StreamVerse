@@ -47,6 +47,9 @@ export function Navbar() {
             <Link href="#" className="hover:text-primary transition-colors">TV Shows</Link>
             <Link href="#" className="hover:text-primary transition-colors">Movies</Link>
             <Link href="#" className="hover:text-primary transition-colors">New & Popular</Link>
+            {user && (
+              <Link href="/mylist" className="hover:text-primary transition-colors">My List</Link>
+            )}
           </div>
         </div>
 
@@ -68,6 +71,9 @@ export function Navbar() {
               <DropdownMenuContent align="end" className="w-48 bg-card border-border">
                 <DropdownMenuItem className="text-xs text-muted-foreground pointer-events-none">
                   {user.email}
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/mylist" className="cursor-pointer">My List</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive focus:bg-destructive/10">
                   <LogOut className="mr-2 h-4 w-4" />

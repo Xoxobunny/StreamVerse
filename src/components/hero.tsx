@@ -1,12 +1,63 @@
+
 "use client";
 
 import Image from "next/image";
-import { Play, Plus } from "lucide-react";
+import { Play, Plus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useUser, useFirestore, useMemoFirebase, useDoc, setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
 
 export function Hero() {
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-bg");
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const HERO_ID = "cosmic-odyssey-original";
+  const HERO_TITLE = "COSMIC ODYSSEY";
+
+  const myListRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, "users", user.uid, "myList", HERO_ID);
+  }, [user, firestore]);
+
+  const { data: listEntry, isLoading: isCheckingList } = useDoc(myListRef);
+  const isInList = !!listEntry;
+
+  const handleToggleList = () => {
+    if (!user) {
+      toast({
+        title: "Sign in required",
+        description: "Please log in to add items to your list.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!myListRef) return;
+
+    if (isInList) {
+      deleteDocumentNonBlocking(myListRef);
+      toast({
+        title: "Removed from List",
+        description: `${HERO_TITLE} has been removed from your list.`,
+      });
+    } else {
+      setDocumentNonBlocking(myListRef, {
+        id: HERO_ID,
+        title: HERO_TITLE,
+        imageUrl: heroImage?.imageUrl || "",
+        imageHint: "cinematic movie",
+        addedAt: new Date().toISOString(),
+      }, { merge: true });
+      toast({
+        title: "Added to List",
+        description: `${HERO_TITLE} has been added to your list.`,
+      });
+    }
+  };
 
   return (
     <div className="relative h-[90vh] w-full overflow-hidden">
@@ -29,7 +80,7 @@ export function Hero() {
             <span className="text-white/70 text-xs md:text-sm font-semibold tracking-widest uppercase">StreamVerse Original</span>
           </div>
           
-          <h1 className="text-4xl md:text-7xl font-black font-headline leading-[0.95] text-white drop-shadow-2xl italic tracking-tighter">
+          <h1 className="text-4xl md:text-6xl font-black font-headline leading-[0.95] text-white drop-shadow-2xl italic tracking-tighter">
             COSMIC<br /><span className="text-primary">ODYSSEY</span>
           </h1>
           
@@ -42,8 +93,14 @@ export function Hero() {
               <Play className="mr-2 h-5 w-5 fill-current" />
               Play
             </Button>
-            <Button size="lg" variant="outline" className="bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border-white/20 px-8 h-12 rounded">
-              <Plus className="mr-2 h-5 w-5" />
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className={`bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm border-white/20 px-8 h-12 rounded ${isInList ? 'bg-primary/40 border-primary' : ''}`}
+              onClick={handleToggleList}
+              disabled={isCheckingList}
+            >
+              {isInList ? <Check className="mr-2 h-5 w-5" /> : <Plus className="mr-2 h-5 w-5" />}
               My List
             </Button>
           </div>
