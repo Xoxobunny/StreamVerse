@@ -29,11 +29,11 @@ export function Hero() {
             <span className="text-white/70 text-xs md:text-sm font-semibold tracking-widest uppercase">StreamVerse Original</span>
           </div>
           
-          <h1 className="text-6xl md:text-[10rem] font-black font-headline leading-[0.85] text-white drop-shadow-2xl italic tracking-tighter">
+          <h1 className="text-5xl md:text-8xl font-black font-headline leading-[0.9] text-white drop-shadow-2xl italic tracking-tighter">
             COSMIC<br /><span className="text-primary">ODYSSEY</span>
           </h1>
           
-          <p className="max-w-xl text-base md:text-xl text-white font-medium leading-relaxed drop-shadow-md">
+          <p className="max-w-xl text-base md:text-lg text-white font-medium leading-relaxed drop-shadow-md">
             Journey to the edge of the galaxy where a rogue crew discovers a secret that could rewrite human history.
           </p>
           
