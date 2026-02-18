@@ -141,7 +141,9 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
           />
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 via-transparent to-transparent" />
           <div className="absolute bottom-6 left-6 right-6">
-            <h2 className="text-3xl font-black font-headline italic tracking-tighter mb-4">{title}</h2>
+            <DialogTitle className="text-3xl font-black font-headline italic tracking-tighter mb-4">
+              {title}
+            </DialogTitle>
             <div className="flex space-x-3">
               <Button className="bg-white text-black hover:bg-white/90 font-bold px-8">
                 <Play className="mr-2 h-4 w-4 fill-current" /> Play
