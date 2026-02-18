@@ -88,12 +88,12 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
           onMouseLeave={() => setIsHovered(false)}
         >
           {rank !== undefined && (
-            <span className="number-outline text-[120px] md:text-[180px] absolute -left-8 md:-left-12 bottom-[-20px] md:bottom-[-35px] z-10 pointer-events-none select-none">
+            <span className="number-outline text-[120px] md:text-[180px] absolute -left-4 md:-left-8 bottom-[-20px] md:bottom-[-35px] z-10 pointer-events-none select-none">
               {rank}
             </span>
           )}
           
-          <div className={`relative w-[140px] h-[200px] md:w-[200px] md:h-[300px] rounded-lg overflow-hidden transition-all duration-300 ${rank ? 'ml-6 md:ml-10' : ''} ${isHovered ? 'scale-105 z-20 ring-4 ring-primary' : ''}`}>
+          <div className={`relative w-[140px] h-[200px] md:w-[200px] md:h-[300px] rounded-lg overflow-hidden transition-all duration-300 ${rank ? 'ml-10 md:ml-14' : ''} ${isHovered ? 'scale-105 z-20 ring-4 ring-primary' : ''}`}>
             <Image
               src={imageUrl}
               alt={title}
