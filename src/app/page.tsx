@@ -5,14 +5,13 @@ import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { MovieRow } from "@/components/movie-row";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tv, Download, Monitor, Smile } from "lucide-react";
 
 interface StreamingContent {
   id: string;
   title: string;
   imageUrl: string;
   imageHint: string;
-  rating?: string;
-  category?: string;
 }
 
 export default function Home() {
@@ -32,42 +31,27 @@ export default function Home() {
   useEffect(() => {
     async function fetchAllContent() {
       try {
-        // Fetch Live Schedule
-        const scheduleRes = await fetch("https://api.tvmaze.com/schedule?country=US");
-        const scheduleData = await scheduleRes.json();
-        
-        // Fetch Popular Shows (using a broad search)
-        const popularRes = await fetch("https://api.tvmaze.com/search/shows?q=star");
-        const popularData = await popularRes.json();
-
-        // Fetch Comedy Shows
-        const comedyRes = await fetch("https://api.tvmaze.com/search/shows?q=comedy");
-        const comedyData = await comedyRes.json();
-
-        // Fetch Drama Shows
-        const dramaRes = await fetch("https://api.tvmaze.com/search/shows?q=drama");
-        const dramaData = await dramaRes.json();
-        
-        const formatItem = (item: any) => {
-          const show = item.show || item;
-          return {
-            id: show.id.toString() + Math.random(),
-            title: show.name,
-            imageUrl: show.image?.medium || `https://picsum.photos/seed/${show.id}/400/600`,
-            imageHint: "tv show",
-            rating: show.rating?.average ? `${Math.round(show.rating.average * 10)}% Match` : "New",
-            category: show.genres?.[0] || "Featured"
-          };
+        const fetchItems = async (query: string) => {
+          const res = await fetch(`https://api.tvmaze.com/search/shows?q=${query}`);
+          const data = await res.json();
+          return data.slice(0, 10).map((item: any) => ({
+            id: item.show.id.toString(),
+            title: item.show.name,
+            imageUrl: item.show.image?.original || item.show.image?.medium || `https://picsum.photos/seed/${item.show.id}/400/600`,
+            imageHint: "tv show poster",
+          }));
         };
 
-        setSections({
-          live: scheduleData.slice(0, 10).map(formatItem),
-          popular: popularData.slice(0, 10).map(formatItem),
-          comedy: comedyData.slice(0, 10).map(formatItem),
-          drama: dramaData.slice(0, 10).map(formatItem),
-        });
+        const [popular, comedy, drama, live] = await Promise.all([
+          fetchItems("top"),
+          fetchItems("comedy"),
+          fetchItems("action"),
+          fetchItems("drama"),
+        ]);
+
+        setSections({ popular, comedy, drama, live });
       } catch (error) {
-        console.error("Failed to fetch streaming content:", error);
+        console.error("Failed to fetch content:", error);
       } finally {
         setLoading(false);
       }
@@ -76,76 +60,104 @@ export default function Home() {
     fetchAllContent();
   }, []);
 
-  const RowSkeleton = () => (
-    <div className="px-4 md:px-16 space-y-4 py-8">
-      <Skeleton className="h-8 w-48 bg-muted/20" />
-      <div className="flex space-x-4 overflow-hidden">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} className="h-48 min-w-[240px] md:min-w-[300px] bg-muted/10 rounded-sm" />
-        ))}
+  const ReasonCard = ({ icon: Icon, title, description }: { icon: any, title: string, description: string }) => (
+    <div className="reason-card-gradient p-8 rounded-2xl space-y-4 border border-white/5 hover:border-white/20 transition-all cursor-default">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xl font-bold text-white">{title}</h3>
+        <Icon className="h-8 w-8 text-primary" />
       </div>
+      <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
     </div>
   );
 
   return (
-    <main className="min-h-screen bg-background overflow-x-hidden">
+    <main className="min-h-screen bg-black overflow-x-hidden">
       <Navbar />
       <Hero />
       
-      {/* Reduced negative margin to prevent congestion with Hero text */}
-      <div className="-mt-20 relative z-10 space-y-16 pb-32">
-        {loading ? (
-          <>
-            <RowSkeleton />
-            <RowSkeleton />
-            <RowSkeleton />
-          </>
-        ) : (
-          <>
-            <MovieRow title="Live on StreamVerse" movies={sections.live} />
-            <MovieRow title="Trending Now" movies={sections.popular} />
-            <MovieRow title="Top Comedy Hits" movies={sections.comedy} />
-            <MovieRow title="Captivating Dramas" movies={sections.drama} />
-            <MovieRow title="New & Noteworthy" movies={[...sections.popular].reverse()} />
-          </>
-        )}
+      <div className="relative z-10 bg-black">
+        <div className="curve-separator" />
+        
+        <div className="space-y-16 pb-32 mt-12">
+          {loading ? (
+            <div className="px-4 md:px-16 space-y-12">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="space-y-4">
+                  <Skeleton className="h-8 w-48 bg-muted/20" />
+                  <div className="flex space-x-6">
+                    {[1, 2, 3, 4, 5].map((j) => (
+                      <Skeleton key={j} className="h-[300px] w-[200px] bg-muted/10 rounded-lg" />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              <MovieRow title="Trending Now" movies={sections.popular} isNumbered />
+              <MovieRow title="New & Popular" movies={sections.live} />
+              
+              <section className="px-4 md:px-16 space-y-10 py-16">
+                <h2 className="text-2xl md:text-3xl font-bold text-white">More reasons to join</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <ReasonCard 
+                    icon={Tv} 
+                    title="Enjoy on your TV" 
+                    description="Watch on smart TVs, PlayStation, Xbox, Chromecast, Apple TV, Blu-ray players and more." 
+                  />
+                  <ReasonCard 
+                    icon={Download} 
+                    title="Download shows" 
+                    description="Save your favourites easily and always have something to watch offline anywhere." 
+                  />
+                  <ReasonCard 
+                    icon={Monitor} 
+                    title="Watch everywhere" 
+                    description="Stream unlimited movies and TV shows on your phone, tablet, laptop, and TV." 
+                  />
+                  <ReasonCard 
+                    icon={Smile} 
+                    title="Profiles for kids" 
+                    description="Send kids on adventures with their favourite characters in a space made just for them." 
+                  />
+                </div>
+              </section>
+
+              <MovieRow title="Action Hits" movies={sections.drama} />
+              <MovieRow title="Comedy Favorites" movies={sections.comedy} />
+            </>
+          )}
+        </div>
       </div>
 
-      <footer className="py-20 px-4 md:px-16 border-t border-border/10 bg-black/40 text-muted-foreground text-sm">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12">
-          <div className="flex flex-col space-y-3">
-            <p className="font-bold text-white mb-2 uppercase tracking-wider text-xs">Platform</p>
-            <a href="#" className="hover:text-white transition-colors">Audio Description</a>
-            <a href="#" className="hover:text-white transition-colors">Help Centre</a>
-            <a href="#" className="hover:text-white transition-colors">Gift Cards</a>
+      <footer className="py-20 px-4 md:px-16 border-t border-white/5 bg-black text-muted-foreground text-sm">
+        <div className="max-w-7xl mx-auto space-y-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
+            <div className="space-y-3">
+              <a href="#" className="hover:underline">Audio Description</a>
+              <a href="#" className="block hover:underline">Help Centre</a>
+              <a href="#" className="block hover:underline">Gift Cards</a>
+            </div>
+            <div className="space-y-3">
+              <a href="#" className="hover:underline">Media Centre</a>
+              <a href="#" className="block hover:underline">Privacy</a>
+              <a href="#" className="block hover:underline">Legal Notices</a>
+            </div>
+            <div className="space-y-3">
+              <a href="#" className="hover:underline">Investor Relations</a>
+              <a href="#" className="block hover:underline">Jobs</a>
+              <a href="#" className="block hover:underline">Cookie Preferences</a>
+            </div>
+            <div className="space-y-3">
+              <a href="#" className="hover:underline">Corporate Information</a>
+              <a href="#" className="block hover:underline">Contact Us</a>
+            </div>
           </div>
-          <div className="flex flex-col space-y-3">
-            <p className="font-bold text-white mb-2 uppercase tracking-wider text-xs">Legal</p>
-            <a href="#" className="hover:text-white transition-colors">Media Centre</a>
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms of Use</a>
+          <div className="pt-8 flex flex-col items-start space-y-4">
+            <p className="text-xs opacity-50">&copy; 1997-2024 StreamVerse, Inc.</p>
           </div>
-          <div className="flex flex-col space-y-3">
-            <p className="font-bold text-white mb-2 uppercase tracking-wider text-xs">Contact</p>
-            <a href="#" className="hover:text-white transition-colors">Investor Relations</a>
-            <a href="#" className="hover:text-white transition-colors">Jobs</a>
-            <a href="#" className="hover:text-white transition-colors">Contact Us</a>
-          </div>
-          <div className="flex flex-col space-y-3">
-            <p className="font-bold text-white mb-2 uppercase tracking-wider text-xs">Region</p>
-            <a href="#" className="hover:text-white transition-colors">Cookie Preferences</a>
-            <a href="#" className="hover:text-white transition-colors">Corporate Information</a>
-          </div>
-        </div>
-        <div className="mt-20 flex flex-col items-center space-y-4">
-          <Link href="/" className="text-xl font-bold tracking-tighter text-primary/50 font-headline">
-            STREAM<span className="text-accent/50">VERSE</span>
-          </Link>
-          <p className="text-center text-xs opacity-50">&copy; 2024 StreamVerse Entertainment. All rights reserved.</p>
         </div>
       </footer>
     </main>
   );
 }
-
-import Link from "next/link";
