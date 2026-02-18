@@ -1,0 +1,65 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Epic cinematic landscape for hero background",
+      "imageUrl": "https://picsum.photos/seed/streamverse-hero/1920/1080",
+      "imageHint": "cinematic movie"
+    },
+    {
+      "id": "trending-1",
+      "description": "Trending movie poster 1",
+      "imageUrl": "https://picsum.photos/seed/trend1/400/600",
+      "imageHint": "sci-fi movie"
+    },
+    {
+      "id": "trending-2",
+      "description": "Trending movie poster 2",
+      "imageUrl": "https://picsum.photos/seed/trend2/400/600",
+      "imageHint": "action movie"
+    },
+    {
+      "id": "trending-3",
+      "description": "Trending movie poster 3",
+      "imageUrl": "https://picsum.photos/seed/trend3/400/600",
+      "imageHint": "drama movie"
+    },
+    {
+      "id": "trending-4",
+      "description": "Trending movie poster 4",
+      "imageUrl": "https://picsum.photos/seed/trend4/400/600",
+      "imageHint": "thriller movie"
+    },
+    {
+      "id": "original-1",
+      "description": "StreamVerse Original 1",
+      "imageUrl": "https://picsum.photos/seed/orig1/400/600",
+      "imageHint": "mystery movie"
+    },
+    {
+      "id": "original-2",
+      "description": "StreamVerse Original 2",
+      "imageUrl": "https://picsum.photos/seed/orig2/400/600",
+      "imageHint": "fantasy movie"
+    },
+    {
+      "id": "original-3",
+      "description": "StreamVerse Original 3",
+      "imageUrl": "https://picsum.photos/seed/orig3/400/600",
+      "imageHint": "horror movie"
+    },
+    {
+      "id": "comedy-1",
+      "description": "Comedy movie 1",
+      "imageUrl": "https://picsum.photos/seed/com1/400/600",
+      "imageHint": "comedy movie"
+    },
+    {
+      "id": "comedy-2",
+      "description": "Comedy movie 2",
+      "imageUrl": "https://picsum.photos/seed/com2/400/600",
+      "imageHint": "funny movie"
+    }
+  ]
+}
