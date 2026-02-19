@@ -76,13 +76,9 @@ export function Hero() {
   };
 
   const handlePlay = () => {
-    // Determine type for embed URL
-    const isTV = heroData?.Type === "series";
-    const playUrl = isTV 
-      ? `https://vidsrc.to/embed/tv/${HERO_ID}` 
-      : `https://vidsrc.to/embed/movie/${HERO_ID}`;
-    
-    window.open(playUrl, "_blank");
+    const query = encodeURIComponent(`${HERO_TITLE} official trailer`);
+    const youtubeUrl = `https://www.youtube.com/results?search_query=${query}`;
+    window.open(youtubeUrl, "_blank");
   };
 
   if (!heroData) return <div className="h-[90vh] w-full bg-black animate-pulse" />;

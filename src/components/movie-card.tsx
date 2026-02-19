@@ -87,15 +87,9 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
   const handlePlay = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    // Defaulting to a high-quality streaming embed based on IMDb ID
-    // If it's a TV show or Movie, we can often determine by the genre or just try movie first.
-    // For this prototype, we'll try the movie embed which handles most IDs.
-    const isTV = genre?.toLowerCase().includes("tv series") || genre?.toLowerCase().includes("series");
-    const playUrl = isTV 
-      ? `https://vidsrc.to/embed/tv/${id}` 
-      : `https://vidsrc.to/embed/movie/${id}`;
-    
-    window.open(playUrl, "_blank");
+    const query = encodeURIComponent(`${title} official trailer`);
+    const youtubeUrl = `https://www.youtube.com/results?search_query=${query}`;
+    window.open(youtubeUrl, "_blank");
   };
 
   const cleanDescription = description || "No summary available for this title.";
