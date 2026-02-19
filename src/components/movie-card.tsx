@@ -84,12 +84,12 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
     <Dialog>
       <DialogTrigger asChild>
         <div 
-          className="relative flex items-end group cursor-pointer"
+          className="relative flex items-end group cursor-pointer flex-shrink-0"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
           {rank !== undefined && (
-            <span className="number-outline text-[120px] md:text-[180px] absolute -left-4 md:-left-8 bottom-[-20px] md:bottom-[-35px] z-10 pointer-events-none select-none">
+            <span className="number-outline text-[120px] md:text-[180px] absolute -left-4 md:-left-8 bottom-[-15px] md:bottom-[-25px] z-10 pointer-events-none select-none">
               {rank}
             </span>
           )}

@@ -63,7 +63,7 @@ export function MovieRow({ title, movies, isNumbered }: MovieRowProps) {
         
         <div 
           ref={rowRef}
-          className="flex space-x-6 overflow-x-auto scrollbar-hide py-4 px-4 -mx-4"
+          className="flex space-x-6 overflow-x-auto overflow-y-hidden scrollbar-hide py-8 px-4 -mx-4 select-none touch-pan-x"
         >
           {movies.map((movie, index) => (
             <MovieCard 
