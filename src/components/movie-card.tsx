@@ -23,9 +23,12 @@ interface MovieCardProps {
   rank?: number;
   description?: string;
   rating?: number;
+  cast?: string;
+  year?: string;
+  genre?: string;
 }
 
-export function MovieCard({ id, title, imageUrl, imageHint, rank, description, rating }: MovieCardProps) {
+export function MovieCard({ id, title, imageUrl, imageHint, rank, description, rating, cast, year, genre }: MovieCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const { user } = useUser();
   const firestore = useFirestore();
@@ -75,9 +78,7 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
     }
   };
 
-  const cleanDescription = description 
-    ? description.replace(/<[^>]*>/g, '') 
-    : "Experience an unforgettable journey filled with suspense, action, and heart-pounding drama. This critically acclaimed masterpiece explores the depths of human emotion in a world where everything is at stake.";
+  const cleanDescription = description || "No summary available for this title.";
 
   return (
     <Dialog>
@@ -166,7 +167,7 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
               <Star className="h-4 w-4 mr-1 fill-current" />
               {rating ? `${rating} IMDb` : "8.2 IMDb"}
             </div>
-            <span className="text-zinc-400 font-medium">2024</span>
+            <span className="text-zinc-400 font-medium">{year || "2024"}</span>
             <span className="border border-zinc-700 px-1.5 py-0.5 text-[10px] rounded font-bold text-zinc-400">HD</span>
           </div>
           
@@ -179,11 +180,11 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
             <div className="space-y-4">
               <div className="text-xs">
                 <span className="text-zinc-500 block mb-1">Cast:</span>
-                <p className="text-zinc-300 font-medium">Pedro Pascal, Bella Ramsey, Anna Torv, Gabriel Luna</p>
+                <p className="text-zinc-300 font-medium">{cast || "N/A"}</p>
               </div>
               <div className="text-xs">
                 <span className="text-zinc-500 block mb-1">Genres:</span>
-                <p className="text-zinc-300 font-medium">Action, Adventure, Sci-Fi, Drama</p>
+                <p className="text-zinc-300 font-medium">{genre || "Action, Adventure, Drama"}</p>
               </div>
             </div>
           </div>

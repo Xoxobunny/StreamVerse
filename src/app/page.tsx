@@ -14,6 +14,9 @@ interface StreamingContent {
   imageHint: string;
   description?: string;
   rating?: number;
+  cast?: string;
+  year?: string;
+  genre?: string;
 }
 
 export default function Home() {
@@ -32,30 +35,47 @@ export default function Home() {
 
   useEffect(() => {
     async function fetchAllContent() {
+      const API_KEY = "d49d682d";
+      const BASE_URL = "https://www.omdbapi.com/";
+
       try {
         const fetchItems = async (query: string) => {
-          const res = await fetch(`https://api.tvmaze.com/search/shows?q=${query}`);
-          const data = await res.json();
-          return data.slice(0, 10).map((item: any) => ({
-            id: item.show.id.toString(),
-            title: item.show.name,
-            imageUrl: item.show.image?.original || item.show.image?.medium || `https://picsum.photos/seed/${item.show.id}/400/600`,
-            imageHint: "tv show poster",
-            description: item.show.summary,
-            rating: item.show.rating?.average,
+          const searchRes = await fetch(`${BASE_URL}?s=${query}&apikey=${API_KEY}&type=movie`);
+          const searchData = await searchRes.json();
+          
+          if (!searchData.Search) return [];
+
+          // Fetch details for the first 8 items to get ratings and plot
+          const detailPromises = searchData.Search.slice(0, 8).map(async (item: any) => {
+            const detailRes = await fetch(`${BASE_URL}?i=${item.imdbID}&apikey=${API_KEY}`);
+            return detailRes.json();
+          });
+
+          const details = await Promise.all(detailPromises);
+          
+          return details.map((item: any) => ({
+            id: item.imdbID,
+            title: item.Title,
+            imageUrl: item.Poster !== "N/A" ? item.Poster : `https://picsum.photos/seed/${item.imdbID}/400/600`,
+            imageHint: "movie poster",
+            description: item.Plot,
+            rating: item.imdbRating !== "N/A" ? parseFloat(item.imdbRating) : 0,
+            cast: item.Actors,
+            year: item.Year,
+            genre: item.Genre
           }));
         };
 
         const [popular, comedy, drama, live] = await Promise.all([
-          fetchItems("top"),
+          fetchItems("star wars"),
           fetchItems("comedy"),
           fetchItems("action"),
-          fetchItems("drama"),
+          fetchItems("avengers"),
         ]);
 
         setSections({ popular, comedy, drama, live });
       } catch (error) {
-        console.error("Failed to fetch content:", error);
+        console.error("Failed to fetch content from OMDb:", error);
       } finally {
         setLoading(false);
       }
@@ -163,17 +183,17 @@ export default function Home() {
               <a href="#" className="block hover:underline">Gift Cards</a>
             </div>
             <div className="space-y-3">
-              <a href="#" className="hover:underline">Media Centre</a>
+              <a href="#" className="block hover:underline">Media Centre</a>
               <a href="#" className="block hover:underline">Privacy</a>
               <a href="#" className="block hover:underline">Legal Notices</a>
             </div>
             <div className="space-y-3">
-              <a href="#" className="hover:underline">Investor Relations</a>
+              <a href="#" className="block hover:underline">Investor Relations</a>
               <a href="#" className="block hover:underline">Jobs</a>
               <a href="#" className="block hover:underline">Cookie Preferences</a>
             </div>
             <div className="space-y-3">
-              <a href="#" className="hover:underline">Corporate Information</a>
+              <a href="#" className="block hover:underline">Corporate Information</a>
               <a href="#" className="block hover:underline">Contact Us</a>
             </div>
           </div>
