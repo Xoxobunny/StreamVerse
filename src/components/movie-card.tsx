@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -70,6 +71,11 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
         imageUrl,
         imageHint,
         addedAt: new Date().toISOString(),
+        description: description || "",
+        rating: rating || 0,
+        cast: cast || "N/A",
+        year: year || "2024",
+        genre: genre || "Action, Adventure, Drama"
       }, { merge: true });
       toast({
         title: "Added to List",

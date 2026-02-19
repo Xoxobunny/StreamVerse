@@ -1,3 +1,4 @@
+
 "use client";
 
 import { MovieCard } from "./movie-card";
@@ -11,6 +12,9 @@ interface Movie {
   imageHint: string;
   description?: string;
   rating?: number;
+  cast?: string;
+  year?: string;
+  genre?: string;
 }
 
 interface MovieRowProps {
@@ -74,6 +78,9 @@ export function MovieRow({ title, movies, isNumbered }: MovieRowProps) {
               imageHint={movie.imageHint}
               description={movie.description}
               rating={movie.rating}
+              cast={movie.cast}
+              year={movie.year}
+              genre={movie.genre}
               rank={isNumbered ? index + 1 : undefined}
             />
           ))}

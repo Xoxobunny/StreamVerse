@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -61,6 +62,11 @@ export function Hero() {
         imageUrl: heroData?.Poster || "",
         imageHint: "cinematic movie",
         addedAt: new Date().toISOString(),
+        description: heroData?.Plot || "",
+        rating: heroData?.imdbRating !== "N/A" ? parseFloat(heroData?.imdbRating) : 0,
+        cast: heroData?.Actors || "N/A",
+        year: heroData?.Year || "2024",
+        genre: heroData?.Genre || "Action, Adventure, Drama"
       }, { merge: true });
       toast({
         title: "Added to List",

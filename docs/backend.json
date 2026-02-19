@@ -60,6 +60,21 @@
         "addedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "description": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "cast": {
+          "type": "string"
+        },
+        "year": {
+          "type": "string"
+        },
+        "genre": {
+          "type": "string"
         }
       },
       "required": [
@@ -258,6 +273,6 @@
         }
       }
     ],
-    "reasoning": "Extended the structure to include a per-user sub-collection 'myList' for personal content saving, ensuring private and efficient access."
+    "reasoning": "Extended the structure to include metadata (description, rating, cast, year, genre) in 'myList' entries for offline-friendly detail viewing."
   }
 }

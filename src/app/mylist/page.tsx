@@ -70,6 +70,11 @@ export default function MyListPage() {
                 title={item.title}
                 imageUrl={item.imageUrl}
                 imageHint={item.imageHint || "movie poster"}
+                description={item.description}
+                rating={item.rating}
+                cast={item.cast}
+                year={item.year}
+                genre={item.genre}
               />
             ))}
           </div>
