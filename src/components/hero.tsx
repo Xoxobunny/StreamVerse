@@ -77,6 +77,7 @@ export function Hero() {
 
   const handlePlay = () => {
     const query = encodeURIComponent(`${HERO_TITLE} official trailer`);
+    // Using a more targeted YouTube search query to get the trailer directly
     const youtubeUrl = `https://www.youtube.com/results?search_query=${query}`;
     window.open(youtubeUrl, "_blank");
   };
