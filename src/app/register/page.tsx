@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
 import { useAuth, useFirestore, useUser, setDocumentNonBlocking } from "@/firebase";
 import { Button } from "@/components/ui/button";
@@ -27,11 +27,12 @@ export default function RegisterPage() {
   const firestore = useFirestore();
   const { user } = useUser();
 
+  // Only redirect to home if the user is already logged in and we are NOT in a registration process
   useEffect(() => {
-    if (user) {
+    if (user && !loading) {
       router.push("/");
     }
-  }, [user, router]);
+  }, [user, router, loading]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,15 +61,19 @@ export default function RegisterPage() {
 
       toast({
         title: "Registration Successful",
-        description: "Welcome to StreamVerse!",
+        description: "Your account has been created. Please sign in with your credentials.",
       });
+
+      // Sign out immediately so the user can go to the login page
+      await signOut(auth);
+      router.push("/login");
+
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Registration Failed",
         description: error.message || "Something went wrong. Please try again.",
       });
-    } finally {
       setLoading(false);
     }
   };
