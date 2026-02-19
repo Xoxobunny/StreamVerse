@@ -75,11 +75,25 @@ export function Hero() {
     }
   };
 
-  const handlePlay = () => {
+  const handlePlay = async () => {
+    const KINO_API_KEY = "5nRnZOQkcU93zmmjq3oQid46s07jlRyLPNY28DTWspWtJNuMPIHfaOeXowa9MBVS";
+    
+    try {
+      // Attempt to get direct trailer from KinoCheck
+      const res = await fetch(`https://api.kinocheck.de/movies?imdb_id=${HERO_ID}`);
+      const data = await res.json();
+      
+      if (data.trailer && data.trailer.youtube_video_id) {
+        window.open(`https://www.youtube.com/watch?v=${data.trailer.youtube_video_id}`, "_blank");
+        return;
+      }
+    } catch (error) {
+      console.warn("KinoCheck API lookup failed, falling back to search.");
+    }
+
+    // Fallback: Targeted YouTube search
     const query = encodeURIComponent(`${HERO_TITLE} official trailer`);
-    // Using a more targeted YouTube search query to get the trailer directly
-    const youtubeUrl = `https://www.youtube.com/results?search_query=${query}`;
-    window.open(youtubeUrl, "_blank");
+    window.open(`https://www.youtube.com/results?search_query=${query}`, "_blank");
   };
 
   if (!heroData) return <div className="h-[90vh] w-full bg-black animate-pulse" />;

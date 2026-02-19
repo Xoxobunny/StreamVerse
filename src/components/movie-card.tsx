@@ -84,9 +84,26 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
     }
   };
 
-  const handlePlay = (e: React.MouseEvent) => {
+  const handlePlay = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    const KINO_API_KEY = "5nRnZOQkcU93zmmjq3oQid46s07jlRyLPNY28DTWspWtJNuMPIHfaOeXowa9MBVS";
+    
+    try {
+      // Attempt to get direct trailer from KinoCheck using IMDb ID
+      const res = await fetch(`https://api.kinocheck.de/movies?imdb_id=${id}`);
+      const data = await res.json();
+      
+      if (data.trailer && data.trailer.youtube_video_id) {
+        window.open(`https://www.youtube.com/watch?v=${data.trailer.youtube_video_id}`, "_blank");
+        return;
+      }
+    } catch (error) {
+      console.warn("KinoCheck API lookup failed for " + title);
+    }
+
+    // Fallback: Targeted YouTube search
     const query = encodeURIComponent(`${title} official trailer`);
     const youtubeUrl = `https://www.youtube.com/results?search_query=${query}`;
     window.open(youtubeUrl, "_blank");
