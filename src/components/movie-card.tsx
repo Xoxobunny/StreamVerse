@@ -84,6 +84,20 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
     }
   };
 
+  const handlePlay = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Defaulting to a high-quality streaming embed based on IMDb ID
+    // If it's a TV show or Movie, we can often determine by the genre or just try movie first.
+    // For this prototype, we'll try the movie embed which handles most IDs.
+    const isTV = genre?.toLowerCase().includes("tv series") || genre?.toLowerCase().includes("series");
+    const playUrl = isTV 
+      ? `https://vidsrc.to/embed/tv/${id}` 
+      : `https://vidsrc.to/embed/movie/${id}`;
+    
+    window.open(playUrl, "_blank");
+  };
+
   const cleanDescription = description || "No summary available for this title.";
 
   return (
@@ -114,7 +128,12 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
                 <div className="space-y-2">
                   <p className="text-white text-xs md:text-sm font-bold truncate">{title}</p>
                   <div className="flex space-x-2">
-                    <Button size="icon" variant="secondary" className="h-7 w-7 rounded-full bg-white text-black hover:bg-white/90">
+                    <Button 
+                      size="icon" 
+                      variant="secondary" 
+                      className="h-7 w-7 rounded-full bg-white text-black hover:bg-white/90"
+                      onClick={handlePlay}
+                    >
                       <Play className="h-3 w-3 fill-current" />
                     </Button>
                     <Button 
@@ -152,7 +171,10 @@ export function MovieCard({ id, title, imageUrl, imageHint, rank, description, r
               {title}
             </DialogTitle>
             <div className="flex space-x-3">
-              <Button className="bg-white text-black hover:bg-white/90 font-bold px-8">
+              <Button 
+                className="bg-white text-black hover:bg-white/90 font-bold px-8"
+                onClick={handlePlay}
+              >
                 <Play className="mr-2 h-4 w-4 fill-current" /> Play
               </Button>
               <Button 

@@ -75,6 +75,16 @@ export function Hero() {
     }
   };
 
+  const handlePlay = () => {
+    // Determine type for embed URL
+    const isTV = heroData?.Type === "series";
+    const playUrl = isTV 
+      ? `https://vidsrc.to/embed/tv/${HERO_ID}` 
+      : `https://vidsrc.to/embed/movie/${HERO_ID}`;
+    
+    window.open(playUrl, "_blank");
+  };
+
   if (!heroData) return <div className="h-[90vh] w-full bg-black animate-pulse" />;
 
   return (
@@ -105,7 +115,11 @@ export function Hero() {
           </p>
           
           <div className="flex items-center space-x-4 pt-4">
-            <Button size="lg" className="bg-white text-black hover:bg-white/80 font-bold px-8 h-12 rounded transition-transform hover:scale-105">
+            <Button 
+              size="lg" 
+              className="bg-white text-black hover:bg-white/80 font-bold px-8 h-12 rounded transition-transform hover:scale-105"
+              onClick={handlePlay}
+            >
               <Play className="mr-2 h-5 w-5 fill-current" />
               Play
             </Button>
